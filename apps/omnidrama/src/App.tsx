@@ -1,4 +1,4 @@
-import { useMemo, useState } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 import {
   Search,
   Play,
@@ -108,13 +108,21 @@ const dramas: Drama[] = [
   },
 ];
 const genres = ['All', 'Romance', 'Drama', 'Revenge', 'Thriller', 'Family'];
+function useStoredIds(key: string) {
+  const [value, setValue] = useState<number[]>(() => {
+    try { return JSON.parse(localStorage.getItem(key) || '[]') as number[]; }
+    catch { return []; }
+  });
+  useEffect(() => { localStorage.setItem(key, JSON.stringify(value)); }, [key, value]);
+  return [value, setValue] as const;
+}
 function App() {
   const [query, setQuery] = useState('');
   const [genre, setGenre] = useState('All');
   const [tab, setTab] = useState('Discover');
   const [selected, setSelected] = useState<Drama | null>(null);
-  const [saved, setSaved] = useState<number[]>([]);
-  const [history, setHistory] = useState<number[]>([]);
+  const [saved, setSaved] = useStoredIds('omnidrama:saved');
+  const [history, setHistory] = useStoredIds('omnidrama:history');
   const [menu, setMenu] = useState(false);
   const visible = useMemo(
     () =>
@@ -197,7 +205,8 @@ function App() {
             }}
           >
             My List
-          </button>          <button
+          </button>
+          <button
             onClick={() => {
               setTab('History');
               setMenu(false);
@@ -374,7 +383,8 @@ function App() {
                 ))}
               </div>
             )}
-            <div className="grid">
+            <p style={{color:'#a49d94',fontSize:11,lineHeight:1.6,margin:'0 0 16px'}}>Preview catalogue: these are sample search suggestions, not verified series or episode inventories. Check the original publisher for free access before watching.</p>
+        <div className="grid">
               {collection.map((d, i) => (
                 <article className="drama-card" key={d.id}>
                   <button
@@ -396,7 +406,8 @@ function App() {
                   </button>
                   <div className="card-copy">
                     <div>
-                      <h3>{d.title}</h3>                      <p>
+                      <h3>{d.title}</h3>
+                      <p>
                         {d.genre} <i /> {d.language}
                       </p>
                     </div>
