@@ -443,12 +443,21 @@ function App() {
               <span className="eyebrow">ONE PLACE TO DISCOVER</span>
               <h2>Stories from more than one source.</h2>
               <p>
-                We point you to official uploads and public-domain collections.
-                We never bypass subscriptions, ads, DRM or regional access
-                rules.
+                Discover titles across FreeDrama.ai and other catalogues, then
+                follow authorised viewing links. FreeDrama.ai is a catalogue
+                reference; video access and any restrictions remain with the
+                original provider. We never bypass subscriptions, ads, DRM or
+                regional access rules.
               </p>
             </div>
             <div className="source-links">
+              <a
+                href="https://freedrama.ai/"
+                target="_blank"
+                rel="noreferrer"
+              >
+                FreeDrama.ai catalogue <ExternalLink size={15} />
+              </a>
               <a
                 href="https://www.youtube.com/"
                 target="_blank"
