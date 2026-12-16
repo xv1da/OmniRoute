@@ -3,41 +3,98 @@
     "name": "Browse and filter drama catalogue",
     "sanity": true,
     "viewport": "mobile",
-    "covers": ["catalogue rendering", "genre filtering", "mobile navigation"],
-    "description": "Verifies the drama catalogue is usable on a phone and genre filters update the visible results.",
+    "covers": [
+      "sample catalogue rendering",
+      "genre filtering",
+      "mobile navigation"
+    ],
+    "description": "Verifies the sample discovery shelf remains usable on a phone and genre filters narrow suggestions.",
     "steps": [
       "Open Discover on a mobile viewport",
       "Choose the Romance genre",
-      "Confirm only romance cards remain visible"
+      "Confirm only romance suggestions remain visible"
     ],
-    "expected": "The catalogue displays drama cards and the Romance filter narrows the visible list."
+    "expected": "The Romance filter narrows the sample suggestions without breaking mobile navigation."
   },
   {
-    "name": "Search and save a drama",
+    "name": "Search and save a drama suggestion",
     "viewport": "mobile",
-    "covers": ["search", "saved list", "local state"],
-    "description": "Verifies a visitor can search the catalogue and save a drama without creating an account.",
+    "covers": [
+      "sample search",
+      "saved list",
+      "local state"
+    ],
+    "description": "Verifies a visitor can save a discovery suggestion without creating an account.",
     "steps": [
       "Search for The Last Promise",
-      "Save the matching drama",
-      "Open My List"
+      "Save the matching suggestion",
+      "Open My List and refresh"
     ],
-    "expected": "The matching drama appears in My List, remains saved after refresh, and no sign-in prompt is shown."
+    "expected": "The saved suggestion remains in My List after refresh without a sign-in prompt."
   },
   {
-    "name": "Open a source listing",
+    "name": "Search the live MicroDramaList catalogue",
     "viewport": "desktop",
     "covers": [
-      "source selection",
-      "external authorised playback handoff",
-      "provider disclosure"
+      "live external catalogue search",
+      "upstream metadata rendering",
+      "live title details",
+      "episode count display",
+      "provider listing freshness timestamp",
+      "catalogue source attribution",
+      "provider handoff"
     ],
-    "description": "Verifies selecting a drama shows its source and an outbound link rather than pretending to host or unlock video.",
+    "description": "Verifies a live title search returns catalogue results and a selected title exposes metadata, provider listing timestamps and source attribution.",
     "steps": [
-      "Open The Hidden Heiress",
-      "Review the Where to watch section",
-      "Activate Find free episodes"
+      "Open Search real drama listings",
+      "Search for billionaire",
+      "Open the first result",
+      "Review its listed episode count, provider listing check date and source attribution"
     ],
-    "expected": "The source opens in a separate tab and the app explains that playback remains with the original provider."
+    "expected": "Matching titles appear; opening a result shows catalogue details, any supplied provider-listing check date, source attribution and original provider links without embedding or unlocking video."
+  },
+  {
+    "name": "View daily new-drama and episode updates",
+    "viewport": "mobile",
+    "covers": [
+      "daily scheduled catalogue scan",
+      "persistent snapshot status",
+      "newly found title feed",
+      "episode-count increase detection",
+      "refresh status"
+    ],
+    "description": "Verifies the daily updates panel displays the saved scan status and any newly found titles or episode-count increases.",
+    "steps": [
+      "Open New dramas & episode updates",
+      "Review the last successful scan time and tracked title count",
+      "Review any new-title or episodes-added entries"
+    ],
+    "expected": "The panel clearly shows whether a daily scan has run, its timestamp, tracked titles and recorded catalogue changes."
+  },
+  {
+    "name": "Handle live catalogue unavailability",
+    "viewport": "mobile",
+    "covers": [
+      "live catalogue error handling",
+      "upstream failure state",
+      "retry affordance"
+    ],
+    "description": "Verifies an upstream failure produces a clear user-visible error and allows another search attempt.",
+    "qa_faults": [
+      {
+        "method": "GET",
+        "path": "/api/catalogue/search",
+        "status": 502,
+        "body_json": {
+          "error": "external_catalogue_unavailable"
+        }
+      }
+    ],
+    "steps": [
+      "Open Search real drama listings",
+      "Search for billionaire while the catalogue endpoint returns an error",
+      "Review the message and submit the search again"
+    ],
+    "expected": "A clear temporary-unavailable message appears and the search form remains usable for a retry."
   }
 ]
