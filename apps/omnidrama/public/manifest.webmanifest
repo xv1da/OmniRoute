@@ -1,0 +1,19 @@
+{
+  "name": "OmniDrama",
+  "short_name": "OmniDrama",
+  "description": "Discover short dramas and catalogue updates from their original sources.",
+  "start_url": "/",
+  "scope": "/",
+  "display": "standalone",
+  "background_color": "#10100f",
+  "theme_color": "#10100f",
+  "orientation": "portrait-primary",
+  "icons": [
+    {
+      "src": "/omnidrama-icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any"
+    }
+  ]
+}
