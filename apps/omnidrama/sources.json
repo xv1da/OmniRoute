@@ -1,7 +1,19 @@
 {
   "schemaVersion": 1,
-  "policy": "Only official/public-domain/licensed free-to-watch sources. No paywall, signup, advertising, DRM, or regional restriction circumvention.",
+  "policy": "Only official/public-domain/licensed free-to-watch sources. Catalogue references may be used for title discovery, but do not copy protected databases or bypass paywalls, signup gates, advertising, DRM, or regional restrictions.",
   "sources": [
+    {
+      "id": "freedrama-ai-catalogue",
+      "name": "FreeDrama.ai catalogue",
+      "type": "catalogue-reference",
+      "baseUrl": "https://freedrama.ai/",
+      "categories": [
+        "general short dramas",
+        "PornDrama (18+ category as identified by user)"
+      ],
+      "use": "Use as a discovery/reference source for titles, language, genre, episode counts and the original provider. Link users to the source for viewing unless an authorised playback/embed method is confirmed.",
+      "verification": "No public API, bulk export permission, or playback/embed licence has been verified. Do not assume FreeDrama.ai listings grant rights to republish metadata or video."
+    },
     {
       "id": "youtube-official",
       "name": "YouTube official uploads",
