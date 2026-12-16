@@ -1,0 +1,34 @@
+{
+  "schemaVersion": 1,
+  "policy": "Only official/public-domain/licensed free-to-watch sources. No paywall, signup, advertising, DRM, or regional restriction circumvention.",
+  "sources": [
+    {
+      "id": "youtube-official",
+      "name": "YouTube official uploads",
+      "type": "search-handoff",
+      "baseUrl": "https://www.youtube.com/",
+      "playback": "Official provider page or permitted YouTube embed only",
+      "verification": "Verify channel ownership and episode access before listing."
+    },
+    {
+      "id": "internet-archive",
+      "name": "Internet Archive Movies",
+      "type": "public-archive",
+      "baseUrl": "https://archive.org/details/movies",
+      "playback": "Use archive-provided player and metadata only where item rights permit.",
+      "verification": "Check item-level rights and restrictions; archive presence alone is not a blanket licence."
+    }
+  ],
+  "requiredEpisodeFields": [
+    "title",
+    "seriesTitle",
+    "episodeNumber",
+    "language",
+    "providerId",
+    "canonicalUrl",
+    "accessStatus",
+    "territoryNotes",
+    "rightsBasis",
+    "lastVerifiedAt"
+  ]
+}
