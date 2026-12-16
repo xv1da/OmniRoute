@@ -2,28 +2,24 @@
 
 This folder documents the standalone OmniDrama short-drama discovery app. It is intentionally kept separate from the OmniRoute AI gateway at the repository root.
 
-## Live preview
+## Live app
 https://omnidrama-dt9ogm.v2.appdeploy.ai/
 
-## Product boundary
-OmniDrama is a discovery and playback hand-off interface for content that is genuinely free and authorised by its publisher. It does not copy videos, bypass provider sign-in or payment requirements, remove ads from third-party players, defeat DRM, or re-host copyrighted episodes without permission.
+## Current features
+- Mobile-first drama discovery catalogue, genre filters, search, saved list and recently opened list.
+- Live title search and detail lookup using the public MicroDramaList catalogue API.
+- Daily catalogue scan at 07:00 Africa/Johannesburg time.
+- Persistent update feed for newly discovered catalogue titles and reported episode-count increases.
+- Provider hand-off links; OmniDrama does not host, unlock, or re-stream episodes.
 
-## Current MVP
-- Mobile-first drama catalogue and genre filters
-- Search, saved list and recently opened list
-- No OmniDrama account or payment flow
-- Source hand-off to YouTube search and Internet Archive collections
-- Provider disclosure: playback and availability remain controlled by the original source
+## Daily refresh scope
+The scheduled job searches seven topics (new drama, romance, revenge, billionaire, werewolf, contract marriage and CEO), stores up to 200 discovered titles, and refreshes details for up to 18 titles each day. It records newly found catalogue entries and increases in reported episode counts. This is not a scan of every provider and does not independently verify release dates, free access, or playback availability.
 
-## Important content status
-The current catalogue entries are illustrative discovery cards, not verified episode inventories. A source-search link is not a guarantee that a specific series or every episode is available free. Do not label a title "fully unlocked" until the publisher's free-access terms and all episode links have been checked.
+## Product and copyright boundary
+OmniDrama is a discovery and playback hand-off interface. It does not copy videos, bypass provider sign-in or payment requirements, remove ads from third-party players, defeat DRM, or re-host copyrighted episodes without permission. Provider access rules and regional availability remain controlled by the original source.
 
-## Next integration steps
-1. Replace illustrative cards with verified series and episode records.
-2. Add source adapters only for documented public APIs, official creator channels, public-domain collections, or licensors that permit embedding.
-3. Store per-episode title, language, provider, canonical URL, access status, territory notes, and last-verified date.
-4. Use official embed/player APIs only where the provider permits them; otherwise open the provider page.
-5. Add a report-link workflow for broken, paid, removed, or region-blocked episodes.
+## Content status
+Illustrative cards are search suggestions, not verified episode inventories. Live catalogue metadata and provider listings can be incomplete or stale. A provider link is not a guarantee that a specific series or every episode is available free.
 
 ## Local development
-The deployed React/Vite app source is maintained in AppDeploy under app ID `omnidrama-dt9ogm`. Keep this subproject independent of OmniRoute's existing package scripts and server.
+The deployed React/Vite app source is maintained in AppDeploy under app ID `omnidrama-dt9ogm`. The scheduled job configuration is in `cron.json`. Keep this subproject independent of OmniRoute's existing package scripts and server.
