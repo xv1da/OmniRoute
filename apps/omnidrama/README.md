@@ -13,8 +13,13 @@ https://omnidrama-dt9ogm.v2.appdeploy.ai/
 - Installable PWA manifest and service worker with cached app shell/static assets.
 - Provider hand-off links; OmniDrama does not host, unlock, or re-stream episodes.
 
-## Install on Android
-Open the live app in Chrome, open the browser menu, and choose **Install app** or **Add to Home screen** if offered. The service worker caches the app shell and static app assets; live catalogue searches and provider links still need an internet connection. This is a web app installation, not a signed native APK.
+## Android APK (cloud build)
+A GitHub Actions workflow builds an installable Android debug APK without requiring Android Studio or a PC on the user's side. It creates a Capacitor Android shell that opens the live AppDeploy app, keeping the deployed catalogue and backend connected. The wrapper requires an internet connection; it is not a fully offline native copy.
+
+The workflow runs when files in this app folder change on `feature/omnidrama-hub`, or can be started manually from the repository's Actions tab. Open the **Build OmniDrama Android APK** workflow, wait for a successful run, then download the **OmniDrama-Android-debug-APK** artifact and extract `app-debug.apk`. Install it on Android after allowing installs from the browser/file manager if prompted. This is a debug/test APK, not a Play Store release; a separately managed signing key is needed for production updates.
+
+## Installable web app
+Open the live app in Chrome, open the browser menu, and choose **Install app** or **Add to Home screen** if offered. The service worker caches the app shell and static app assets; live catalogue searches and provider links still need an internet connection.
 
 ## Daily refresh scope
 The scheduled job searches seven topics (new drama, romance, revenge, billionaire, werewolf, contract marriage and CEO), stores up to 200 discovered titles, and refreshes details for up to 18 titles each day. It records newly found catalogue entries and increases in reported episode counts. This is not a scan of every provider and does not independently verify release dates, free access, or playback availability.
