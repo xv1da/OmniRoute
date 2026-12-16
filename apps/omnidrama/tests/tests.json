@@ -1,0 +1,43 @@
+[
+  {
+    "name": "Browse and filter drama catalogue",
+    "sanity": true,
+    "viewport": "mobile",
+    "covers": ["catalogue rendering", "genre filtering", "mobile navigation"],
+    "description": "Verifies the drama catalogue is usable on a phone and genre filters update the visible results.",
+    "steps": [
+      "Open Discover on a mobile viewport",
+      "Choose the Romance genre",
+      "Confirm only romance cards remain visible"
+    ],
+    "expected": "The catalogue displays drama cards and the Romance filter narrows the visible list."
+  },
+  {
+    "name": "Search and save a drama",
+    "viewport": "mobile",
+    "covers": ["search", "saved list", "local state"],
+    "description": "Verifies a visitor can search the catalogue and save a drama without creating an account.",
+    "steps": [
+      "Search for The Last Promise",
+      "Save the matching drama",
+      "Open My List"
+    ],
+    "expected": "The matching drama appears in My List, remains saved after refresh, and no sign-in prompt is shown."
+  },
+  {
+    "name": "Open a source listing",
+    "viewport": "desktop",
+    "covers": [
+      "source selection",
+      "external authorised playback handoff",
+      "provider disclosure"
+    ],
+    "description": "Verifies selecting a drama shows its source and an outbound link rather than pretending to host or unlock video.",
+    "steps": [
+      "Open The Hidden Heiress",
+      "Review the Where to watch section",
+      "Activate Find free episodes"
+    ],
+    "expected": "The source opens in a separate tab and the app explains that playback remains with the original provider."
+  }
+]
