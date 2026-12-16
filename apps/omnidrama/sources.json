@@ -1,18 +1,58 @@
 {
-  "schemaVersion": 1,
-  "policy": "Only official/public-domain/licensed free-to-watch sources. Catalogue references may be used for title discovery, but do not copy protected databases or bypass paywalls, signup gates, advertising, DRM, or regional restrictions.",
+  "schemaVersion": 2,
+  "policy": "Catalogue links are discovery references only. Import metadata or embed/host episodes only where the source grants permission or the material is public-domain/licensed. Never bypass paywalls, signup gates, advertising, DRM, or regional restrictions.",
   "sources": [
     {
-      "id": "freedrama-ai-catalogue",
-      "name": "FreeDrama.ai catalogue",
+      "id": "freedrama-ai",
+      "name": "FreeDrama.ai",
       "type": "catalogue-reference",
       "baseUrl": "https://freedrama.ai/",
       "categories": [
         "general short dramas",
-        "PornDrama (18+ category as identified by user)"
+        "PornDrama (18+ category; user-identified)"
       ],
-      "use": "Use as a discovery/reference source for titles, language, genre, episode counts and the original provider. Link users to the source for viewing unless an authorised playback/embed method is confirmed.",
-      "verification": "No public API, bulk export permission, or playback/embed licence has been verified. Do not assume FreeDrama.ai listings grant rights to republish metadata or video."
+      "use": "Use as a user-facing discovery link. Do not bulk-copy catalogue metadata or videos without permission.",
+      "verification": "The domain was not accessible to the research browser; public API, bulk export permission and playback/embed licence are unverified."
+    },
+    {
+      "id": "twistytv",
+      "name": "TwistyTV",
+      "type": "catalogue-reference",
+      "baseUrl": "https://twistytv.com/browse",
+      "use": "Discovery and provider cross-checking only; use source links for viewing.",
+      "verification": "Catalogue claims and provider labels require title-level verification."
+    },
+    {
+      "id": "dramadog",
+      "name": "DramaDog",
+      "type": "catalogue-reference",
+      "baseUrl": "https://dramadog.app/",
+      "use": "Discovery and provider cross-checking only; use source links for viewing.",
+      "verification": "Catalogue claims and provider labels require title-level verification."
+    },
+    {
+      "id": "pidrama",
+      "name": "PiDrama",
+      "type": "catalogue-reference",
+      "baseUrl": "https://pidrama.com/en/",
+      "use": "Discovery and provider cross-checking only; use source links for viewing.",
+      "verification": "Catalogue claims and provider labels require title-level verification."
+    },
+    {
+      "id": "anydrama",
+      "name": "AnyDrama",
+      "type": "catalogue-reference",
+      "baseUrl": "https://any-drama.com/en",
+      "use": "Discovery and provider cross-checking only; use source links for viewing.",
+      "verification": "Catalogue claims and provider labels require title-level verification."
+    },
+    {
+      "id": "narto-drama",
+      "name": "Narto Drama",
+      "type": "catalogue-reference",
+      "baseUrl": "https://narto-drama.co/?lang=en-US",
+      "use": "Discovery and provider cross-checking only; use source links for viewing.",
+      "verification": "Catalogue claims and provider labels require title-level verification."
     },
     {
       "id": "youtube-official",
@@ -30,6 +70,26 @@
       "playback": "Use archive-provided player and metadata only where item rights permit.",
       "verification": "Check item-level rights and restrictions; archive presence alone is not a blanket licence."
     }
+  ],
+  "candidateProviderApps": [
+    "NetShort",
+    "ReelShort",
+    "DramaBox",
+    "DramaWave",
+    "PineDrama",
+    "FreeReels",
+    "GoodShort",
+    "ShortMax",
+    "iDrama",
+    "MoboReels",
+    "FlickReels",
+    "VibeShort",
+    "Storyreel",
+    "HappyShort",
+    "JoyReels",
+    "Melolo",
+    "FlexTV",
+    "RapidTV"
   ],
   "requiredEpisodeFields": [
     "title",
