@@ -10,7 +10,11 @@ https://omnidrama-dt9ogm.v2.appdeploy.ai/
 - Live title search and detail lookup using the public MicroDramaList catalogue API.
 - Daily catalogue scan at 07:00 Africa/Johannesburg time.
 - Persistent update feed for newly discovered catalogue titles and reported episode-count increases.
+- Installable PWA manifest and service worker with cached app shell/static assets.
 - Provider hand-off links; OmniDrama does not host, unlock, or re-stream episodes.
+
+## Install on Android
+Open the live app in Chrome, open the browser menu, and choose **Install app** or **Add to Home screen** if offered. The service worker caches the app shell and static app assets; live catalogue searches and provider links still need an internet connection. This is a web app installation, not a signed native APK.
 
 ## Daily refresh scope
 The scheduled job searches seven topics (new drama, romance, revenge, billionaire, werewolf, contract marriage and CEO), stores up to 200 discovered titles, and refreshes details for up to 18 titles each day. It records newly found catalogue entries and increases in reported episode counts. This is not a scan of every provider and does not independently verify release dates, free access, or playback availability.
