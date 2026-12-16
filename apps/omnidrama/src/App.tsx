@@ -1,4 +1,5 @@
 import { useEffect, useMemo, useState } from 'react';
+import { api } from '@appdeploy/client';
 import {
   Search,
   Play,
@@ -116,6 +117,156 @@ function useStoredIds(key: string) {
   useEffect(() => { localStorage.setItem(key, JSON.stringify(value)); }, [key, value]);
   return [value, setValue] as const;
 }
+type LiveDrama = {
+  id: string;
+  title: string;
+  posterUrl?: string;
+  description?: string;
+};
+type DramaDetails = {
+  id: string;
+  title: string;
+  description?: string;
+  genres?: string[];
+  episodeCount?: number;
+  languages?: string[];
+  availableOn?: { platform: string; url: string; language?: string; lastCheckedAt?: string }[];
+};
+function LiveCataloguePanel() {
+  const [searchTerm, setSearchTerm] = useState('');
+  const [results, setResults] = useState<LiveDrama[]>([]);
+  const [details, setDetails] = useState<DramaDetails | null>(null);
+  const [loading, setLoading] = useState(false);
+  const [errorMessage, setErrorMessage] = useState('');
+  const [searched, setSearched] = useState(false);
+  const search = async (event: React.FormEvent<HTMLFormElement>) => {
+    event.preventDefault();
+    const term = searchTerm.trim();
+    if (term.length < 2) {
+      setErrorMessage('Enter at least two characters to search.');
+      return;
+    }
+    setLoading(true);
+    setErrorMessage('');
+    setDetails(null);
+    setSearched(true);
+    try {
+      const response = await api.get('/api/catalogue/search', { params: { q: term } });
+      setResults(Array.isArray(response.data.results) ? response.data.results : []);
+    } catch {
+      setResults([]);
+      setErrorMessage('The live catalogue is temporarily unavailable. Please try again shortly.');
+    } finally {
+      setLoading(false);
+    }
+  };
+  const openDetails = async (drama: LiveDrama) => {
+    setLoading(true);
+    setErrorMessage('');
+    try {
+      const response = await api.get('/api/catalogue/dramas/' + encodeURIComponent(drama.id));
+      setDetails(response.data.drama as DramaDetails);
+    } catch {
+      setErrorMessage('We could not load this title’s details. Try again.');
+    } finally {
+      setLoading(false);
+    }
+  };
+  return (
+    <section className="live-catalogue" id="live-catalogue">
+      <div className="live-heading">
+        <span className="eyebrow">LIVE METADATA SEARCH</span>
+        <h2>Search real drama listings</h2>
+        <p>Search a separate public catalogue for titles, descriptions, episode counts and provider links. This does not unlock or verify free playback.</p>
+      </div>
+      <form className="live-search" onSubmit={search}>
+        <input value={searchTerm} onChange={event => setSearchTerm(event.target.value)} placeholder="Try billionaire, revenge, romance…" aria-label="Search live drama catalogue" />
+        <button className="primary-btn" type="submit" disabled={loading}>{loading ? 'Searching…' : 'Search catalogue'}</button>
+      </form>
+      {errorMessage && <p className="live-error" role="alert">{errorMessage}</p>}
+      {details && (
+        <article className="live-detail">
+          <button className="live-back" onClick={() => setDetails(null)}>← Back to results</button>
+          <h3>{details.title}</h3>
+          <p>{details.description || 'No synopsis supplied by the catalogue.'}</p>
+          <div className="live-meta">
+            {details.episodeCount ? <span>{details.episodeCount} listed episodes</span> : null}
+            {details.genres?.map(item => <span key={item}>{item}</span>)}
+            {details.languages?.map(item => <span key={item}>{item}</span>)}
+          </div>
+          <h4>Provider listings</h4>
+          {details.availableOn?.length ? details.availableOn.map((provider, index) => (
+            <a className="live-provider" key={provider.platform + index} href={provider.url} target="_blank" rel="noreferrer">
+              <span><b>{provider.platform}</b><small>{provider.language || 'Language not specified'} · Provider access rules apply</small>
+                <small>{provider.lastCheckedAt && Number.isFinite(Date.parse(provider.lastCheckedAt)) ? `Listing last checked ${new Date(provider.lastCheckedAt).toLocaleDateString()}` : 'Listing check date unavailable'}</small></span>
+              <ExternalLink size={16} />
+            </a>
+          )) : <p>No provider link is listed for this title.</p>}
+        </article>
+      )}
+      {!details && results.length > 0 && (
+        <div className="live-results">
+          {results.map(drama => (
+            <button className="live-result" key={drama.id} onClick={() => openDetails(drama)}>
+              {drama.posterUrl ? <img src={drama.posterUrl} alt="" loading="lazy" /> : <span className="live-poster"><Film size={22} /></span>}
+              <span><b>{drama.title}</b><small>{drama.description || 'Open for catalogue details'}</small></span>
+              <ChevronRight size={18} />
+            </button>
+          ))}
+        </div>
+      )}
+      {searched && !loading && !errorMessage && results.length === 0 && !details && <p className="live-empty">No matching titles found. Try a shorter or different search.</p>}
+      <p className="live-disclaimer">Catalogue metadata is supplied by <a href="https://microdramalist.com/about" target="_blank" rel="noreferrer">MicroDramaList</a>. “Last checked” is the catalogue’s provider-listing timestamp, not a guarantee that a show is currently available or free. Provider links may require payment, coins, an account or ads. OmniDrama does not host episodes.</p>
+    </section>
+  );
+}
+type DailyChange = { id: string; title: string; type: 'new-title' | 'new-episodes'; message: string; at: string; episodeCount?: number };
+function DailyUpdatesPanel() {
+  const [data, setData] = useState<{lastRunAt: string | null; lastRunStatus: string; lastRunMessage: string; trackedTitles: number; changes: DailyChange[] } | null>(null);
+  const [loading, setLoading] = useState(true);
+  const [errorMessage, setErrorMessage] = useState('');
+  const load = async () => {
+    setLoading(true);
+    setErrorMessage('');
+    try {
+      const response = await api.get('/api/catalogue/updates');
+      setData(response.data);
+    } catch {
+      setErrorMessage('Daily update information is temporarily unavailable.');
+    } finally {
+      setLoading(false);
+    }
+  };
+  useEffect(() => { void load(); }, []);
+  return (
+    <section className="daily-updates" id="daily-updates">
+      <div className="daily-updates-head">
+        <div><span className="eyebrow">AUTOMATIC DAILY CHECK</span><h2>New dramas & episode updates</h2>
+          <p>OmniDrama checks its catalogue every morning at 07:00 South Africa time.</p></div>
+        <button className="daily-refresh" onClick={load} disabled={loading}>{loading ? 'Checking…' : 'Refresh status'}</button>
+      </div>
+      {loading && !data ? <p className="daily-muted">Loading the latest update report…</p> : null}
+      {errorMessage ? <p className="live-error">{errorMessage}</p> : null}
+      {data && <>
+        <div className="daily-status">
+          <span><b>{data.trackedTitles}</b> tracked titles</span>
+          <span><b>{data.lastRunStatus === 'success' ? 'Completed' : data.lastRunStatus === 'partial' ? 'Partially completed' : data.lastRunStatus === 'failed' ? 'Check failed' : 'Scheduled'}</b></span>
+          <span>{data.lastRunAt ? 'Last check: ' + new Date(data.lastRunAt).toLocaleString() : 'First check: tomorrow at 07:00'}</span>
+        </div>
+        <p className="daily-muted">{data.lastRunMessage}</p>
+        <div className="daily-change-list">
+          {data.changes.length ? data.changes.map((change, index) => (
+            <article className="daily-change" key={change.id + change.at + index}>
+              <span className={change.type === 'new-episodes' ? 'daily-change-tag episode' : 'daily-change-tag'}>{change.type === 'new-episodes' ? 'EPISODES ADDED' : 'NEW CATALOGUE TITLE'}</span>
+              <b>{change.title}</b><small>{change.message} · {new Date(change.at).toLocaleDateString()}</small>
+            </article>
+          )) : <p className="daily-muted">No changes have been recorded yet. New catalogue discoveries and episode-count increases will appear here after the first check.</p>}
+        </div>
+      </>}
+      <p className="daily-disclaimer">Checks use MicroDramaList search results for selected drama topics and refresh up to 18 title details per day. “New” means newly found by this catalogue scan, not independently confirmed release date. Episode changes are based on reported episode counts; provider availability and free access are not guaranteed.</p>
+    </section>
+  );
+}
 function App() {
   const [query, setQuery] = useState('');
   const [genre, setGenre] = useState('All');
@@ -177,7 +328,7 @@ function App() {
         </nav>
         <div className="top-actions">
           <span className="free-pill">
-            <span /> FREE TO WATCH
+            <span /> DISCOVERY HUB
           </span>
           <button
             className="menu-btn"
@@ -235,12 +386,12 @@ function App() {
                   target="_blank"
                   rel="noreferrer"
                 >
-                  Find free episodes <ExternalLink size={16} />
+                  Check availability <ExternalLink size={16} />
                 </a>
               </div>
             </div>
             <aside className="player-info">
-              <span className="eyebrow">FREE SOURCE LISTING</span>
+              <span className="eyebrow">SOURCE DIRECTORY</span>
               <h1>{selected.title}</h1>
               <p>{selected.description}</p>
               <div className="meta-row">
@@ -296,11 +447,10 @@ function App() {
                 <br />
                 <em>Short episodes.</em>
                 <br />
-                Zero coins.
+                More to discover.
               </h1>
               <p>
-                Discover short dramas and independent stories from sources that
-                offer free, authorised viewing.
+                Find short-drama catalogues and independent stories in one place. Each provider sets its own access rules; some titles may require coins, signup or ads.
               </p>
               <div className="hero-actions">
                 <button
@@ -342,7 +492,7 @@ function App() {
             </div>
             <div className="hero-bottom">
               <span>CURATED DISCOVERY</span>
-              <span>FREE-TO-WATCH SOURCES</span>
+              <span>INDEPENDENT SOURCES</span>
               <span>MADE FOR MOBILE</span>
             </div>
           </section>
@@ -423,7 +573,7 @@ function App() {
                   </div>
                   <div className="card-source">
                     <span>{d.source}</span>
-                    <span className="free-label">FREE SOURCE</span>
+                    <span className="free-label">SEARCH SUGGESTION</span>
                   </div>
                 </article>
               ))}
@@ -438,41 +588,53 @@ function App() {
               </div>
             )}
           </section>
-          <section className="source-strip">
+          <LiveCataloguePanel />
+          <DailyUpdatesPanel />
+          <section className="source-strip" id="sources">
             <div>
-              <span className="eyebrow">ONE PLACE TO DISCOVER</span>
-              <h2>Stories from more than one source.</h2>
+              <span className="eyebrow">THE OMNIDRAMA SOURCE NETWORK</span>
+              <h2>One search journey. More drama catalogues.</h2>
               <p>
-                Discover titles across FreeDrama.ai and other catalogues, then
-                follow authorised viewing links. FreeDrama.ai is a catalogue
-                reference; video access and any restrictions remain with the
-                original provider. We never bypass subscriptions, ads, DRM or
-                regional access rules.
+                Browse these independent catalogues to discover titles from
+                providers such as NetShort, ReelShort, DramaBox, DramaWave,
+                PineDrama, FreeReels and GoodShort. Listings overlap, and
+                availability varies by title and region. OmniDrama links to
+                catalogue sources; playback and access rules stay with each
+                original provider.
               </p>
             </div>
             <div className="source-links">
-              <a
-                href="https://freedrama.ai/"
-                target="_blank"
-                rel="noreferrer"
-              >
-                FreeDrama.ai catalogue <ExternalLink size={15} />
+              <a href="https://freedrama.ai/" target="_blank" rel="noreferrer">
+                FreeDrama.ai <ExternalLink size={15} />
               </a>
-              <a
-                href="https://www.youtube.com/"
-                target="_blank"
-                rel="noreferrer"
-              >
-                YouTube <ExternalLink size={15} />
+              <a href="https://twistytv.com/browse" target="_blank" rel="noreferrer">
+                TwistyTV <ExternalLink size={15} />
               </a>
-              <a
-                href="https://archive.org/details/movies"
-                target="_blank"
-                rel="noreferrer"
-              >
+              <a href="https://dramadog.app/" target="_blank" rel="noreferrer">
+                DramaDog <ExternalLink size={15} />
+              </a>
+              <a href="https://pidrama.com/en/" target="_blank" rel="noreferrer">
+                PiDrama <ExternalLink size={15} />
+              </a>
+              <a href="https://any-drama.com/en" target="_blank" rel="noreferrer">
+                AnyDrama <ExternalLink size={15} />
+              </a>
+              <a href="https://narto-drama.co/?lang=en-US" target="_blank" rel="noreferrer">
+                Narto Drama <ExternalLink size={15} />
+              </a>
+              <a href="https://www.youtube.com/" target="_blank" rel="noreferrer">
+                YouTube official uploads <ExternalLink size={15} />
+              </a>
+              <a href="https://archive.org/details/movies" target="_blank" rel="noreferrer">
                 Internet Archive <ExternalLink size={15} />
               </a>
             </div>
+            <p className="fineprint">
+              FreeDrama.ai also lists a category identified as PornDrama (18+).
+              That category is marked as mature content and is not reproduced
+              or hosted by OmniDrama. Catalogue pages are independent third-party
+              services; check their terms, age rules and the original provider.
+            </p>
           </section>
         </main>
       )}
