@@ -1,0 +1,12 @@
+[
+  {
+    "name": "daily-catalogue-refresh",
+    "cron": "0 7 * * *",
+    "handler": "dailyCatalogueRefresh",
+    "timezone": "Africa/Johannesburg",
+    "payload": {
+      "source": "MicroDramaList",
+      "maxDetailChecks": 18
+    }
+  }
+]
